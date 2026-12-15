@@ -1,0 +1,601 @@
+<!-- ... existing code ... -->
+                    <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs leading-relaxed">
+                        Hỗ trợ <strong>Hình ảnh</strong> (PNG, JPG, WEBP) và <strong>Tài liệu</strong> (PDF, DOCX, TXT, MD, CSV) tối đa 100MB. Nhấn <strong class="text-slate-700 dark:text-slate-300">Ctrl+V</strong> để dán ảnh nhanh.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-1.5 mt-3.5">
+<!-- ... existing code ... -->
+                    <!-- Banner cảnh báo lỗi tệp -->
+                    <div id="fileErrorBanner" class="hidden mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2">
+                        <svg class="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                        </svg>
+                        <span id="fileErrorText" class="leading-relaxed"></span>
+                    </div>
+
+                    <!-- Banner cảnh báo tệp lớn (> 15MB) vẫn cho phép chọn tối đa 100MB -->
+                    <div id="largeFileWarningBanner" class="hidden mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-200 text-xs flex items-start gap-2 animate-fade-in">
+                        <svg class="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                        </svg>
+                        <span id="largeFileWarningText" class="leading-relaxed"></span>
+                    </div>
+
+                    <!-- Input tệp dùng chung -->
+<!-- ... existing code ... -->
+            <!-- ========== CỘT TRÁI: API KEY, TẢI NGUỒN & CẤU HÌNH (5/12) ========== -->
+            <div class="lg:col-span-5 flex flex-col gap-6">
+
+                <!-- Card Nhạc nền tập trung học bài (Web Audio API Offline + Tệp/URL tùy chỉnh) -->
+                <section id="focusMusicCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 transition-all">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h2 class="font-semibold text-sm sm:text-base flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center justify-center">🎵</span>
+                            <span>Nhạc nền tập trung học bài</span>
+                        </h2>
+                        <button type="button" id="musicPlayPauseBtn" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-colors">
+                            <svg id="musicPlayIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z" />
+                            </svg>
+                            <svg id="musicPauseIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                            </svg>
+                            <span id="musicPlayLabel">Phát nhạc</span>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-col gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                            <div class="sm:col-span-7">
+                                <label for="musicPresetSelect" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                                    Giai điệu / Nguồn nhạc (hoạt động offline)
+                                </label>
+                                <select id="musicPresetSelect" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="lofi_chords" selected>Lo-Fi Focus Chords (Hợp âm êm dịu)</option>
+                                    <option value="rain_ambient">Gentle Rain &amp; Soft Pad (Mưa nhẹ &amp; nền trầm)</option>
+                                    <option value="alpha_drone">Deep Study Drone (Nhịp học sâu tĩnh lặng)</option>
+                                    <option value="custom_file">Tệp nhạc từ thiết bị (MP3 / WAV / OGG)</option>
+                                    <option value="custom_url">Liên kết âm thanh trực tiếp (URL)</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-5">
+                                <div class="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                                    <label for="musicVolumeSlider">Âm lượng</label>
+                                    <span id="musicVolumeValue" class="font-bold text-slate-700 dark:text-slate-200">45%</span>
+                                </div>
+                                <input type="range" id="musicVolumeSlider" min="0" max="100" value="45" class="w-full accent-indigo-600 cursor-pointer">
+                            </div>
+                        </div>
+
+                        <!-- Nguồn nhạc tùy chỉnh: Tệp âm thanh -->
+                        <div id="customAudioFileBox" class="hidden p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 text-xs">
+                            <input type="file" id="customAudioFileInput" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac" class="hidden">
+                            <span id="customAudioFileName" class="text-slate-600 dark:text-slate-300 truncate">Chưa chọn tệp nhạc nào</span>
+                            <button type="button" id="pickCustomAudioBtn" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 font-semibold text-indigo-600 dark:text-indigo-400 shrink-0 transition-colors">
+                                Chọn nhạc
+                            </button>
+                        </div>
+
+                        <!-- Nguồn nhạc tùy chỉnh: URL trực tiếp -->
+                        <div id="customAudioUrlBox" class="hidden flex items-center gap-2">
+                            <input type="url" id="customAudioUrlInput" placeholder="https://example.com/focus-music.mp3" class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <button type="button" id="applyCustomAudioUrlBtn" class="px-3 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white text-xs font-semibold shrink-0 transition-colors">
+                                Tải URL
+                            </button>
+                        </div>
+
+                        <!-- Tùy chọn tự động tạm dừng / giảm âm khi AI tạo câu hỏi -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                            <label for="musicAutoModeSelect" class="text-slate-600 dark:text-slate-400 font-medium">
+                                Khi AI đang phân tích &amp; tạo câu hỏi:
+                            </label>
+                            <select id="musicAutoModeSelect" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="duck" selected>Tự giảm âm lượng (Ducking)</option>
+                                <option value="pause">Tự tạm dừng &amp; phát lại sau</option>
+                                <option value="keep">Giữ nguyên âm lượng</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Card 0: Cấu hình Gemini API Key & Model -->
+<!-- ... existing code ... -->
+                dom.pickFileBtn = document.getElementById("pickFileBtn");
+                dom.dropZone = document.getElementById("dropZone");
+                dom.fileInput = document.getElementById("fileInput");
+                dom.fileErrorBanner = document.getElementById("fileErrorBanner");
+                dom.fileErrorText = document.getElementById("fileErrorText");
+                dom.largeFileWarningBanner = document.getElementById("largeFileWarningBanner");
+                dom.largeFileWarningText = document.getElementById("largeFileWarningText");
+                dom.uploadPlaceholder = document.getElementById("uploadPlaceholder");
+<!-- ... existing code ... -->
+                dom.submitExamBtn = document.getElementById("submitExamBtn");
+                dom.hiddenClipboard = document.getElementById("hiddenClipboard");
+                dom.toastContainer = document.getElementById("toastContainer");
+
+                // Tham chiếu trình phát nhạc nền tập trung học bài
+                dom.musicPlayPauseBtn = document.getElementById("musicPlayPauseBtn");
+                dom.musicPlayIcon = document.getElementById("musicPlayIcon");
+                dom.musicPauseIcon = document.getElementById("musicPauseIcon");
+                dom.musicPlayLabel = document.getElementById("musicPlayLabel");
+                dom.musicPresetSelect = document.getElementById("musicPresetSelect");
+                dom.musicVolumeSlider = document.getElementById("musicVolumeSlider");
+                dom.musicVolumeValue = document.getElementById("musicVolumeValue");
+                dom.customAudioFileBox = document.getElementById("customAudioFileBox");
+                dom.customAudioFileInput = document.getElementById("customAudioFileInput");
+                dom.customAudioFileName = document.getElementById("customAudioFileName");
+                dom.pickCustomAudioBtn = document.getElementById("pickCustomAudioBtn");
+                dom.customAudioUrlBox = document.getElementById("customAudioUrlBox");
+                dom.customAudioUrlInput = document.getElementById("customAudioUrlInput");
+                dom.applyCustomAudioUrlBtn = document.getElementById("applyCustomAudioUrlBtn");
+                dom.musicAutoModeSelect = document.getElementById("musicAutoModeSelect");
+            }
+            refreshExtraDomRefs();
+// ... existing code ...
+            // -----------------------------------------------------------------
+            // 4. NHẬP TỆP / ẢNH (DRAG & DROP AN TOÀN, CHỌN TỆP, DÁN CTRL+V, TỐI ĐA 100MB)
+            // -----------------------------------------------------------------
+            const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100MB
+            const LARGE_FILE_WARN_BYTES = 15 * 1024 * 1024; // Cảnh báo từ > 15MB
+            const IMAGE_MIME_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+            const TEXT_EXTENSIONS = [".txt", ".md", ".csv"];
+            const TEXT_MIME_TYPES = ["text/plain", "text/markdown", "text/csv", "application/csv", "text/x-csv"];
+// ... existing code ...
+            function hideFileError() {
+                dom.fileErrorBanner.classList.add("hidden");
+                dom.fileErrorText.textContent = "";
+            }
+
+            function hideLargeFileWarning() {
+                if (dom.largeFileWarningBanner) {
+                    dom.largeFileWarningBanner.classList.add("hidden");
+                    dom.largeFileWarningText.textContent = "";
+                }
+            }
+
+            function checkLargeFileWarning(file) {
+                hideLargeFileWarning();
+                if (!file || file.size <= LARGE_FILE_WARN_BYTES || !dom.largeFileWarningBanner) return;
+                dom.largeFileWarningText.textContent =
+                    "Tệp có dung lượng " + formatBytes(file.size) + " (> 15MB, giới hạn hỗ trợ 100MB). Quá trình đọc/gửi tệp lớn có thể mất nhiều thời gian hơn hoặc chạm giới hạn kích thước payload của trình duyệt hay API Gemini.";
+                dom.largeFileWarningBanner.classList.remove("hidden");
+            }
+// ... existing code ...
+            async function handleSelectedFile(file) {
+                if (!file) return;
+                hideFileError();
+                hideLargeFileWarning();
+
+                if (file.size > MAX_FILE_SIZE_BYTES) {
+                    showFileError("Tệp vượt quá giới hạn 100MB (" + formatBytes(file.size) + "). Vui lòng chọn tệp từ 100MB trở xuống.");
+                    return;
+                }
+
+                const info = classifyFile(file);
+                if (!info) {
+                    showFileError("Định dạng tệp không được hỗ trợ. Hỗ trợ ảnh (PNG, JPG, WEBP) và tài liệu (PDF, DOCX, TXT, MD, CSV).");
+                    return;
+                }
+
+                checkLargeFileWarning(file);
+
+                try {
+// ... existing code ...
+            function clearSource() {
+                state.sourceType = null;
+                state.fileName = null;
+                state.fileBase64 = null;
+                state.fileMimeType = null;
+                state.extractedText = null;
+                dom.fileInput.value = "";
+                dom.imagePreview.src = "";
+                dom.imagePreviewContainer.classList.add("hidden");
+                dom.docPreviewContainer.classList.add("hidden");
+                dom.uploadPlaceholder.classList.remove("hidden");
+                dom.clearSourceBtn.classList.add("hidden");
+                hideFileError();
+                hideLargeFileWarning();
+            }
+// ... existing code ...
+                dom.generateBtn.disabled = true;
+                dom.emptyState.classList.add("hidden");
+                dom.apiErrorState.classList.add("hidden");
+                dom.quizContent.classList.add("hidden");
+                dom.quizToolbar.classList.add("hidden");
+                dom.loadingState.classList.remove("hidden");
+                setMusicAiActive(true);
+
+                const loadingTitles = {
+// ... existing code ...
+                } finally {
+                    dom.generateBtn.disabled = false;
+                    setMusicAiActive(false);
+                }
+            }
+// ... existing code ...
+                dom.hiddenClipboard.value = output;
+                dom.hiddenClipboard.select();
+                dom.hiddenClipboard.setSelectionRange(0, 99999);
+                try {
+                    document.execCommand("copy");
+                    showToast("Đã sao chép toàn bộ đề và đáp án vào bộ nhớ tạm!", "success");
+                } catch (_) {
+                    showToast("Không thể sao chép tự động. Vui lòng thử lại.", "error");
+                }
+            });
+
+            // -----------------------------------------------------------------
+            // 9. TRÌNH PHÁT NHẠC NỀN TẬP TRUNG HỌC BÀI (WEB AUDIO + TỆP/URL)
+            // -----------------------------------------------------------------
+            const musicState = {
+                isPlaying: false,
+                preset: "lofi_chords",
+                volume: 0.45,
+                autoMode: "duck", // 'duck' | 'pause' | 'keep'
+                aiActive: false,
+                wasPlayingBeforeAiPause: false,
+                audioCtx: null,
+                masterGain: null,
+                synthTimer: null,
+                noiseNode: null,
+                noiseGain: null,
+                droneOscs: [],
+                stepIndex: 0,
+                customAudioEl: null,
+                customObjectUrl: null,
+                customSourceLabel: ""
+            };
+
+            function ensureAudioContext() {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return null;
+                if (!musicState.audioCtx) {
+                    musicState.audioCtx = new AudioContextClass();
+                    musicState.masterGain = musicState.audioCtx.createGain();
+                    musicState.masterGain.gain.value = getEffectiveMusicGain();
+                    musicState.masterGain.connect(musicState.audioCtx.destination);
+                }
+                if (musicState.audioCtx.state === "suspended") {
+                    musicState.audioCtx.resume().catch(function () {});
+                }
+                return musicState.audioCtx;
+            }
+
+            function getEffectiveMusicGain() {
+                const baseGain = Math.max(0, Math.min(1, musicState.volume)) * 0.22;
+                if (musicState.aiActive && musicState.autoMode === "duck") {
+                    return baseGain * 0.25;
+                }
+                return baseGain;
+            }
+
+            function applyMusicVolume() {
+                if (dom.musicVolumeValue) {
+                    dom.musicVolumeValue.textContent = Math.round(musicState.volume * 100) + "%";
+                }
+                if (musicState.masterGain && musicState.audioCtx) {
+                    try {
+                        musicState.masterGain.gain.setTargetAtTime(getEffectiveMusicGain(), musicState.audioCtx.currentTime, 0.08);
+                    } catch (_) {
+                        musicState.masterGain.gain.value = getEffectiveMusicGain();
+                    }
+                }
+                if (musicState.customAudioEl) {
+                    const customGain = (musicState.aiActive && musicState.autoMode === "duck")
+                        ? musicState.volume * 0.25
+                        : musicState.volume;
+                    musicState.customAudioEl.volume = Math.max(0, Math.min(1, customGain));
+                }
+            }
+
+            function stopSynthNodes() {
+                if (musicState.synthTimer) {
+                    clearInterval(musicState.synthTimer);
+                    musicState.synthTimer = null;
+                }
+                if (musicState.noiseNode) {
+                    try { musicState.noiseNode.stop(); } catch (_) {}
+                    try { musicState.noiseNode.disconnect(); } catch (_) {}
+                    musicState.noiseNode = null;
+                }
+                if (musicState.noiseGain) {
+                    try { musicState.noiseGain.disconnect(); } catch (_) {}
+                    musicState.noiseGain = null;
+                }
+                if (Array.isArray(musicState.droneOscs)) {
+                    musicState.droneOscs.forEach(function (osc) {
+                        try { osc.stop(); } catch (_) {}
+                        try { osc.disconnect(); } catch (_) {}
+                    });
+                }
+                musicState.droneOscs = [];
+            }
+
+            function playSoftChord(freqs, durationSec, peakGain) {
+                const ctx = ensureAudioContext();
+                if (!ctx || !musicState.masterGain) return;
+                const now = ctx.currentTime;
+                freqs.forEach(function (freq) {
+                    const osc = ctx.createOscillator();
+                    const noteGain = ctx.createGain();
+                    const filter = ctx.createBiquadFilter();
+
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    filter.type = "lowpass";
+                    filter.frequency.setValueAtTime(950, now);
+
+                    noteGain.gain.setValueAtTime(0.0001, now);
+                    noteGain.gain.linearRampToValueAtTime(peakGain, now + 0.18);
+                    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+                    osc.connect(filter);
+                    filter.connect(noteGain);
+                    noteGain.connect(musicState.masterGain);
+
+                    osc.start(now);
+                    osc.stop(now + durationSec + 0.05);
+                });
+            }
+
+            function startPresetSynth(presetName) {
+                stopSynthNodes();
+                const ctx = ensureAudioContext();
+                if (!ctx || !musicState.masterGain) return;
+
+                if (presetName === "rain_ambient") {
+                    const bufferSize = ctx.sampleRate * 2;
+                    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                    const output = noiseBuffer.getChannelData(0);
+                    let lastOut = 0.0;
+                    for (let i = 0; i < bufferSize; i++) {
+                        const white = Math.random() * 2 - 1;
+                        output[i] = (lastOut + (0.02 * white)) / 1.02;
+                        lastOut = output[i];
+                        output[i] *= 2.8;
+                    }
+                    const whiteNoise = ctx.createBufferSource();
+                    whiteNoise.buffer = noiseBuffer;
+                    whiteNoise.loop = true;
+
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = "bandpass";
+                    filter.frequency.value = 650;
+                    filter.Q.value = 0.7;
+
+                    const nGain = ctx.createGain();
+                    nGain.gain.value = 0.35;
+
+                    whiteNoise.connect(filter);
+                    filter.connect(nGain);
+                    nGain.connect(musicState.masterGain);
+                    whiteNoise.start();
+
+                    musicState.noiseNode = whiteNoise;
+                    musicState.noiseGain = nGain;
+
+                    const rainChords = [
+                        [196.00, 293.66, 392.00],
+                        [220.00, 329.63, 440.00],
+                        [174.61, 261.63, 349.23],
+                        [196.00, 246.94, 392.00]
+                    ];
+                    musicState.stepIndex = 0;
+                    playSoftChord(rainChords[0], 3.8, 0.16);
+                    musicState.synthTimer = setInterval(function () {
+                        if (!musicState.isPlaying || musicState.preset !== "rain_ambient") return;
+                        musicState.stepIndex = (musicState.stepIndex + 1) % rainChords.length;
+                        playSoftChord(rainChords[musicState.stepIndex], 3.8, 0.16);
+                    }, 3600);
+
+                } else if (presetName === "alpha_drone") {
+                    const freqs = [110.0, 120.0, 164.81, 220.0];
+                    freqs.forEach(function (f, idx) {
+                        const osc = ctx.createOscillator();
+                        const g = ctx.createGain();
+                        osc.type = idx % 2 === 0 ? "sine" : "triangle";
+                        osc.frequency.value = f;
+                        g.gain.value = idx < 2 ? 0.18 : 0.08;
+                        osc.connect(g);
+                        g.connect(musicState.masterGain);
+                        osc.start();
+                        musicState.droneOscs.push(osc);
+                    });
+                } else {
+                    // Mặc định: Lo-Fi Focus Chords
+                    const lofiChords = [
+                        [261.63, 311.13, 392.00, 466.16],
+                        [174.61, 220.00, 261.63, 349.23],
+                        [196.00, 246.94, 293.66, 392.00],
+                        [220.00, 261.63, 329.63, 392.00]
+                    ];
+                    musicState.stepIndex = 0;
+                    playSoftChord(lofiChords[0], 3.1, 0.18);
+                    musicState.synthTimer = setInterval(function () {
+                        if (!musicState.isPlaying || musicState.preset !== "lofi_chords") return;
+                        musicState.stepIndex = (musicState.stepIndex + 1) % lofiChords.length;
+                        playSoftChord(lofiChords[musicState.stepIndex], 3.1, 0.18);
+                    }, 3000);
+                }
+            }
+
+            function ensureCustomAudioElement() {
+                if (!musicState.customAudioEl) {
+                    const audio = new Audio();
+                    audio.loop = true;
+                    audio.preload = "auto";
+                    audio.addEventListener("error", function () {
+                        musicState.isPlaying = false;
+                        syncMusicButtonUI();
+                        showToast("Không thể phát nguồn âm thanh tùy chỉnh này. Hãy kiểm tra tệp hoặc URL.", "error");
+                    });
+                    musicState.customAudioEl = audio;
+                }
+                applyMusicVolume();
+                return musicState.customAudioEl;
+            }
+
+            function syncMusicButtonUI() {
+                if (!dom.musicPlayLabel || !dom.musicPlayIcon || !dom.musicPauseIcon) return;
+                if (musicState.isPlaying) {
+                    dom.musicPlayLabel.textContent = "Tạm dừng";
+                    dom.musicPlayIcon.classList.add("hidden");
+                    dom.musicPauseIcon.classList.remove("hidden");
+                } else {
+                    dom.musicPlayLabel.textContent = "Phát nhạc";
+                    dom.musicPlayIcon.classList.remove("hidden");
+                    dom.musicPauseIcon.classList.add("hidden");
+                }
+            }
+
+            async function startMusicPlayback() {
+                const isCustomMode = musicState.preset === "custom_file" || musicState.preset === "custom_url";
+                if (isCustomMode) {
+                    const audio = ensureCustomAudioElement();
+                    if (!audio.src) {
+                        showToast(
+                            musicState.preset === "custom_file"
+                                ? "Vui lòng chọn tệp nhạc (MP3/WAV/OGG) trước khi phát."
+                                : "Vui lòng nhập URL âm thanh và nhấn Tải URL trước.",
+                            "warning"
+                        );
+                        return;
+                    }
+                    stopSynthNodes();
+                    try {
+                        await audio.play();
+                        musicState.isPlaying = true;
+                        syncMusicButtonUI();
+                    } catch (_) {
+                        showToast("Trình duyệt chặn tự động phát nhạc; hãy bấm Phát nhạc lại.", "warning");
+                    }
+                    return;
+                }
+
+                if (musicState.customAudioEl && !musicState.customAudioEl.paused) {
+                    musicState.customAudioEl.pause();
+                }
+                ensureAudioContext();
+                musicState.isPlaying = true;
+                applyMusicVolume();
+                startPresetSynth(musicState.preset);
+                syncMusicButtonUI();
+            }
+
+            function pauseMusicPlayback() {
+                musicState.isPlaying = false;
+                stopSynthNodes();
+                if (musicState.customAudioEl && !musicState.customAudioEl.paused) {
+                    musicState.customAudioEl.pause();
+                }
+                syncMusicButtonUI();
+            }
+
+            function setMusicAiActive(active) {
+                musicState.aiActive = Boolean(active);
+                if (musicState.aiActive) {
+                    if (musicState.autoMode === "pause" && musicState.isPlaying) {
+                        musicState.wasPlayingBeforeAiPause = true;
+                        pauseMusicPlayback();
+                    } else if (musicState.autoMode === "duck") {
+                        applyMusicVolume();
+                    }
+                } else {
+                    applyMusicVolume();
+                    if (musicState.autoMode === "pause" && musicState.wasPlayingBeforeAiPause) {
+                        musicState.wasPlayingBeforeAiPause = false;
+                        startMusicPlayback();
+                    } else {
+                        musicState.wasPlayingBeforeAiPause = false;
+                    }
+                }
+            }
+
+            function syncMusicSourceBoxesUI() {
+                if (!dom.customAudioFileBox || !dom.customAudioUrlBox) return;
+                dom.customAudioFileBox.classList.toggle("hidden", musicState.preset !== "custom_file");
+                dom.customAudioUrlBox.classList.toggle("hidden", musicState.preset !== "custom_url");
+            }
+
+            if (dom.musicPlayPauseBtn) {
+                dom.musicPlayPauseBtn.addEventListener("click", function () {
+                    if (musicState.isPlaying) {
+                        pauseMusicPlayback();
+                    } else {
+                        startMusicPlayback();
+                    }
+                });
+            }
+
+            if (dom.musicPresetSelect) {
+                dom.musicPresetSelect.addEventListener("change", function () {
+                    const wasPlaying = musicState.isPlaying;
+                    musicState.preset = dom.musicPresetSelect.value;
+                    syncMusicSourceBoxesUI();
+                    if (wasPlaying) {
+                        pauseMusicPlayback();
+                        startMusicPlayback();
+                    }
+                });
+            }
+
+            if (dom.musicVolumeSlider) {
+                dom.musicVolumeSlider.addEventListener("input", function () {
+                    const val = parseInt(dom.musicVolumeSlider.value, 10);
+                    musicState.volume = isNaN(val) ? 0.45 : Math.max(0, Math.min(1, val / 100));
+                    applyMusicVolume();
+                });
+            }
+
+            if (dom.musicAutoModeSelect) {
+                dom.musicAutoModeSelect.addEventListener("change", function () {
+                    musicState.autoMode = dom.musicAutoModeSelect.value;
+                    applyMusicVolume();
+                });
+            }
+
+            if (dom.pickCustomAudioBtn && dom.customAudioFileInput) {
+                dom.pickCustomAudioBtn.addEventListener("click", function () {
+                    dom.customAudioFileInput.value = "";
+                    dom.customAudioFileInput.click();
+                });
+
+                dom.customAudioFileInput.addEventListener("change", function () {
+                    const file = dom.customAudioFileInput.files && dom.customAudioFileInput.files[0];
+                    if (!file) return;
+                    if (musicState.customObjectUrl) {
+                        try { URL.revokeObjectURL(musicState.customObjectUrl); } catch (_) {}
+                        musicState.customObjectUrl = null;
+                    }
+                    const objectUrl = URL.createObjectURL(file);
+                    musicState.customObjectUrl = objectUrl;
+                    musicState.customSourceLabel = file.name;
+                    if (dom.customAudioFileName) {
+                        dom.customAudioFileName.textContent = file.name;
+                    }
+                    const audio = ensureCustomAudioElement();
+                    audio.src = objectUrl;
+                    audio.load();
+                    startMusicPlayback();
+                    showToast("Đã tải tệp nhạc: " + file.name, "success");
+                });
+            }
+
+            if (dom.applyCustomAudioUrlBtn && dom.customAudioUrlInput) {
+                dom.applyCustomAudioUrlBtn.addEventListener("click", function () {
+                    const rawUrl = (dom.customAudioUrlInput.value || "").trim();
+                    if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
+                        showToast("Vui lòng nhập liên kết âm thanh hợp lệ bắt đầu bằng http:// hoặc https://.", "warning");
+                        return;
+                    }
+                    const audio = ensureCustomAudioElement();
+                    audio.src = rawUrl;
+                    audio.load();
+                    startMusicPlayback();
+                    showToast("Đang tải nhạc từ URL...", "info");
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
